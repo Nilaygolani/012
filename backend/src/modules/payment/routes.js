@@ -1,7 +1,7 @@
 import { Router } from 'express';
 import crypto from 'crypto';
 import { razorpayInstance, key_id, key_secret } from '../../config/razorpay.js';
-import { readDB, writeDB } from '../../config/database.js';
+import { supabase, assertNoDbError } from '../../config/database.js';
 import { requireAuth } from '../../core/authMiddleware.js';
 
 const router = Router();
@@ -17,7 +17,6 @@ router.post('/create-order', requireAuth, async (req, res) => {
     const receipt = `rcpt_${Date.now()}`;
     const amountInPaise = Math.round(Number(amount) * 100);
 
-    // If live Razorpay instance exists, use it
     if (razorpayInstance) {
       const options = {
         amount: amountInPaise,
@@ -35,7 +34,6 @@ router.post('/create-order', requireAuth, async (req, res) => {
       });
     }
 
-    // Demo/Sandbox fallback mode (works seamlessly until user adds live keys)
     const mockOrderId = `order_rzp_${Date.now()}`;
     res.json({
       success: true,
@@ -70,7 +68,6 @@ router.post('/verify-and-confirm', requireAuth, async (req, res) => {
       return res.status(400).json({ error: 'Order items are required.' });
     }
 
-    // If live Razorpay keys are configured, verify HMAC SHA256 signature
     if (razorpayInstance && !isDemoMode) {
       const generatedSignature = crypto
         .createHmac('sha256', key_secret)
@@ -82,10 +79,7 @@ router.post('/verify-and-confirm', requireAuth, async (req, res) => {
       }
     }
 
-    // Payment Verified! Now create order in database
-    const db = readDB();
     const orderId = `NLM-${Math.floor(100000 + Math.random() * 900000)}`;
-
     const newOrder = {
       orderId,
       userId: req.user.id,
@@ -101,31 +95,51 @@ router.post('/verify-and-confirm', requireAuth, async (req, res) => {
       status: 'Confirmed',
       courierPartner: 'BlueDart Express',
       trackingId: `BD${Math.floor(10000000 + Math.random() * 90000000)}IN`,
-      trackingUrl: `https://www.bluedart.com/tracking`,
+      trackingUrl: 'https://www.bluedart.com/tracking',
       createdAt: new Date().toISOString()
     };
 
-    // Deduct stock from products
-    items.forEach(item => {
-      const pIndex = db.products.findIndex(p => p.id === item.id);
-      if (pIndex > -1 && db.products[pIndex].stock) {
-        db.products[pIndex].stock = Math.max(0, db.products[pIndex].stock - (item.quantity || 1));
-      }
-    });
+    const { data: createdOrder, error: orderErr } = await supabase
+      .from('orders')
+      .insert(newOrder)
+      .select()
+      .single();
+    assertNoDbError(orderErr, 'Create verified order');
 
-    db.orders.unshift(newOrder);
-    writeDB(db);
+    // Deduct stock from purchased products
+    const productIds = [...new Set(items.map(i => i.id).filter(Boolean))];
+    if (productIds.length > 0) {
+      const { data: products, error: prodErr } = await supabase
+        .from('products')
+        .select('id, stock')
+        .in('id', productIds);
+      assertNoDbError(prodErr, 'Fetch products for stock deduction');
+
+      const stockMap = new Map((products || []).map(p => [p.id, p.stock]));
+      for (const item of items) {
+        const currentStock = stockMap.get(item.id);
+        if (currentStock) {
+          const updatedStock = Math.max(0, currentStock - (item.quantity || 1));
+          stockMap.set(item.id, updatedStock);
+        }
+      }
+
+      await Promise.all(
+        [...stockMap.entries()].map(([id, stock]) =>
+          supabase.from('products').update({ stock }).eq('id', id)
+        )
+      );
+    }
 
     res.status(201).json({
       success: true,
       message: 'Payment verified and order placed successfully!',
-      order: newOrder
+      order: createdOrder
     });
   } catch (err) {
     console.error('[Payment Verification Error]:', err);
-    res.status(500).json({ error: 'Error during order processing.' });
+    res.status(err.status || 500).json({ error: err.message || 'Error during order processing.' });
   }
 });
 
 export default router;
-

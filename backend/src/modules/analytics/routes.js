@@ -1,48 +1,55 @@
 import { Router } from 'express';
-import { readDB } from '../../config/database.js';
+import { supabase, assertNoDbError } from '../../config/database.js';
 import { requireAdmin } from '../../core/authMiddleware.js';
 
 const router = Router();
 
 // Admin: Get Analytics Overview
-router.get('/dashboard', requireAdmin, (req, res) => {
-  const db = readDB();
+router.get('/dashboard', requireAdmin, async (req, res) => {
+  try {
+    const [
+      { data: orders, error: ordersErr },
+      { count: totalProducts, error: productsErr },
+      { count: totalCustomers, error: usersErr }
+    ] = await Promise.all([
+      supabase.from('orders').select('*').order('createdAt', { ascending: false }),
+      supabase.from('products').select('id', { count: 'exact', head: true }),
+      supabase.from('users').select('id', { count: 'exact', head: true }).neq('role', 'admin')
+    ]);
 
-  const totalRevenue = db.orders.reduce((sum, o) => sum + (o.total || 0), 0);
-  const totalOrders = db.orders.length;
-  const totalProducts = db.products.length;
-  const totalCustomers = db.users.filter(u => u.role !== 'admin').length;
+    assertNoDbError(ordersErr, 'Analytics orders fetch');
+    assertNoDbError(productsErr, 'Analytics products count');
+    assertNoDbError(usersErr, 'Analytics users count');
 
-  // Order status counts
-  const statusCounts = {
-    Confirmed: 0,
-    Processing: 0,
-    Shipped: 0,
-    Delivered: 0
-  };
+    const orderList = orders || [];
+    const totalRevenue = orderList.reduce((sum, o) => sum + (Number(o.total) || 0), 0);
 
-  db.orders.forEach(o => {
-    if (statusCounts[o.status] !== undefined) {
-      statusCounts[o.status]++;
-    }
-  });
+    const statusCounts = {
+      Confirmed: 0,
+      Processing: 0,
+      Shipped: 0,
+      Delivered: 0
+    };
 
-  // Recent 5 orders
-  const recentOrders = [...db.orders]
-    .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt))
-    .slice(0, 5);
+    orderList.forEach((o) => {
+      if (statusCounts[o.status] !== undefined) {
+        statusCounts[o.status]++;
+      }
+    });
 
-  res.json({
-    metrics: {
-      totalRevenue,
-      totalOrders,
-      totalProducts,
-      totalCustomers
-    },
-    statusCounts,
-    recentOrders
-  });
+    res.json({
+      metrics: {
+        totalRevenue,
+        totalOrders: orderList.length,
+        totalProducts: totalProducts || 0,
+        totalCustomers: totalCustomers || 0
+      },
+      statusCounts,
+      recentOrders: orderList.slice(0, 5)
+    });
+  } catch (err) {
+    res.status(err.status || 500).json({ error: err.message || 'Failed to load analytics.' });
+  }
 });
 
 export default router;
-
