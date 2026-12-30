@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import SlotRenderer from './core/slots/SlotRenderer';
 import { initializeModules } from './core/slots/moduleRegistry';
 import { eventBus, EVENTS } from './core/eventBus/bus';
+import { ScrollProgressRibbon } from './core/ui/MotionPrimitives';
 import ProductDetailPage from './modules/product-detail/components/ProductDetailPage';
 import PatronCarePage from './modules/patron-care/components/PatronCarePage';
 
@@ -43,7 +44,9 @@ export default function App() {
   }, []);
 
   return (
-    <div className="min-h-screen flex flex-col bg-brand-bg text-brand-dark selection:bg-brand-primary/10 selection:text-brand-primary font-sans antialiased">
+    <div className="min-h-screen flex flex-col atelier-canvas text-brand-dark selection:bg-brand-primary/15 selection:text-brand-primary font-sans antialiased">
+      {/* Scroll Progress Indicator */}
+      <ScrollProgressRibbon />
       {/* 1. Slot: Announcement Bar */}
       <SlotRenderer name="announcement" />
 

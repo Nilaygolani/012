@@ -66,8 +66,8 @@ export default function HeaderNavigation() {
       <header
         className={`sticky top-0 z-30 transition-all duration-500 ${
           isScrolled
-            ? 'glass-header py-3 shadow-sm'
-            : 'bg-brand-bg/90 backdrop-blur-md py-4 border-b border-brand-border/40'
+            ? 'glass-header py-2.5 sm:py-3'
+            : 'bg-brand-bg/85 backdrop-blur-xl py-3.5 sm:py-4 border-b border-brand-border/50'
         }`}
       >
         <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">

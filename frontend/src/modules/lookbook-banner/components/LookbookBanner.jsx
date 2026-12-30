@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
-import { ArrowRight, Sparkles, Plus, Eye, ShoppingBag, Check, Layers, Compass } from 'lucide-react';
+import { ArrowRight, Sparkles, Plus, Eye, Layers, Compass } from 'lucide-react';
 import { eventBus, EVENTS } from '../../../core/eventBus/bus';
+import { Reveal3D, Tilt3DStage } from '../../../core/ui/MotionPrimitives';
 
 export default function LookbookBanner() {
   const [activeLookIndex, setActiveLookIndex] = useState(0);
@@ -120,11 +121,11 @@ export default function LookbookBanner() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         
         {/* Section Header & Look Selector Tabs */}
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 sm:gap-6 mb-8 sm:mb-10 pb-6 sm:pb-8 border-b border-white/10">
+        <Reveal3D className="flex flex-col md:flex-row md:items-end justify-between gap-4 sm:gap-6 mb-8 sm:mb-10 pb-6 sm:pb-8 border-b border-white/10">
           <div>
-            <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/10 text-brand-gold text-[10px] uppercase tracking-[0.25em] font-semibold border border-brand-gold/30 mb-2 sm:mb-3">
+            <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/10 text-brand-gold text-[10px] uppercase tracking-[0.25em] font-semibold border border-brand-gold/30 mb-2 sm:mb-3 backdrop-blur-md">
               <Sparkles className="w-3.5 h-3.5" />
-              <span>Interactive Runway Lookbook</span>
+              <span>Interactive 3D Runway Lookbook</span>
             </div>
             <h2 className="font-serif text-2xl sm:text-5xl font-normal leading-[1.15] sm:leading-[1.12]">
               Sculpted for poise, twirled in poetry.
@@ -142,7 +143,7 @@ export default function LookbookBanner() {
                 }}
                 className={`px-3 py-1.5 sm:px-4 sm:py-2 rounded-full text-[11px] sm:text-xs font-semibold tracking-wider uppercase transition-all whitespace-nowrap shrink-0 flex items-center gap-1.5 sm:gap-2 ${
                   activeLookIndex === idx
-                    ? 'bg-brand-primary text-white shadow-lg ring-2 ring-brand-gold/40'
+                    ? 'bg-brand-primary text-white shadow-lg ring-2 ring-brand-gold/50 -translate-y-0.5'
                     : 'bg-white/10 hover:bg-white/20 text-brand-sand border border-white/10'
                 }`}
               >
@@ -151,58 +152,61 @@ export default function LookbookBanner() {
               </button>
             ))}
           </div>
-        </div>
+        </Reveal3D>
 
         {/* Lookbook Stage */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 lg:gap-12 items-center">
           
-          {/* Left: Runway Image with Hotspots */}
-          <div className="lg:col-span-7">
-            <div className="relative aspect-[4/5] sm:aspect-[3/4] rounded-2xl sm:rounded-3xl overflow-hidden shadow-2xl border border-white/20 bg-brand-dark/40 group">
-              <img
-                src={currentLook.image}
-                alt={currentLook.title}
-                className="w-full h-full object-cover object-top transition-transform duration-700 group-hover:scale-102"
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/10 to-transparent pointer-events-none" />
+          {/* Left: 3D Runway Image with Hotspots */}
+          <Reveal3D direction="right" className="lg:col-span-7">
+            <Tilt3DStage maxTilt={5} scale={1.01} className="rounded-2xl sm:rounded-[30px]">
+              <div className="relative aspect-[4/5] sm:aspect-[3/4] rounded-2xl sm:rounded-[30px] overflow-hidden shadow-[0_30px_70px_-15px_rgba(0,0,0,0.75)] border-2 border-white/25 bg-brand-dark/40 group">
+                <img
+                  key={currentLook.image}
+                  src={currentLook.image}
+                  alt={currentLook.title}
+                  className="w-full h-full object-cover object-top transition-transform duration-700 group-hover:scale-103 animate-fadeIn"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/10 to-transparent pointer-events-none" />
 
-              {/* Hotspot Pins */}
-              {currentLook.hotspots.map((pin) => (
-                <div
-                  key={pin.id}
-                  style={{ top: pin.y, left: pin.x }}
-                  className="absolute z-20 -translate-x-1/2 -translate-y-1/2"
-                >
-                  <button
-                    onClick={() => setActivePinId(pin.id)}
-                    className={`relative w-7 h-7 sm:w-10 sm:h-10 rounded-full flex items-center justify-center transition-all ${
-                      activePinId === pin.id
-                        ? 'bg-brand-primary text-white scale-110 shadow-2xl ring-2 sm:ring-4 ring-brand-gold/60'
-                        : 'bg-white/90 hover:bg-white text-brand-dark shadow-lg'
-                    }`}
-                    aria-label={pin.title}
+                {/* Hotspot Pins */}
+                {currentLook.hotspots.map((pin) => (
+                  <div
+                    key={pin.id}
+                    style={{ top: pin.y, left: pin.x }}
+                    className="absolute z-20 -translate-x-1/2 -translate-y-1/2"
                   >
-                    <span className="absolute inset-0 rounded-full bg-brand-primary/40 animate-ping" />
-                    <Plus className="w-3.5 h-3.5 sm:w-4 sm:h-4 relative z-10 transition-transform hover:rotate-90" />
-                  </button>
-                </div>
-              ))}
+                    <button
+                      onClick={() => setActivePinId(pin.id)}
+                      className={`relative w-7 h-7 sm:w-10 sm:h-10 rounded-full flex items-center justify-center transition-all ${
+                        activePinId === pin.id
+                          ? 'bg-brand-primary text-white scale-115 shadow-2xl ring-2 sm:ring-4 ring-brand-gold/70'
+                          : 'bg-white/95 hover:bg-white text-brand-dark shadow-xl'
+                      }`}
+                      aria-label={pin.title}
+                    >
+                      <span className="absolute inset-0 rounded-full bg-brand-primary/40 animate-ping" />
+                      <Plus className="w-3.5 h-3.5 sm:w-4 sm:h-4 relative z-10 transition-transform hover:rotate-90" />
+                    </button>
+                  </div>
+                ))}
 
-              {/* Bottom Model Tag & Hint */}
-              <div className="absolute bottom-2.5 left-2.5 right-2.5 sm:bottom-4 sm:left-4 sm:right-4 flex items-center justify-between text-xs text-brand-sand/90 bg-black/40 backdrop-blur-md px-3 py-2 sm:px-4 sm:py-2.5 rounded-xl sm:rounded-2xl border border-white/10">
-                <div className="flex items-center gap-1.5 sm:gap-2">
-                  <Compass className="w-3.5 h-3.5 text-brand-gold animate-spin shrink-0" style={{ animationDuration: '8s' }} />
-                  <span className="text-[10px] sm:text-[11px] font-medium">Tap glowing pins to inspect bespoke tailoring</span>
+                {/* Bottom Model Tag & Hint */}
+                <div className="absolute bottom-2.5 left-2.5 right-2.5 sm:bottom-4 sm:left-4 sm:right-4 flex items-center justify-between text-xs text-brand-sand/90 bg-black/50 backdrop-blur-md px-3 py-2 sm:px-4 sm:py-2.5 rounded-xl sm:rounded-2xl border border-white/15">
+                  <div className="flex items-center gap-1.5 sm:gap-2">
+                    <Compass className="w-3.5 h-3.5 text-brand-gold animate-spin shrink-0" style={{ animationDuration: '8s' }} />
+                    <span className="text-[10px] sm:text-[11px] font-medium">Tap glowing pins to inspect bespoke tailoring</span>
+                  </div>
+                  <span className="text-[9px] sm:text-[10px] uppercase font-bold text-brand-gold tracking-widest hidden sm:inline">
+                    {currentLook.subtitle}
+                  </span>
                 </div>
-                <span className="text-[9px] sm:text-[10px] uppercase font-bold text-brand-gold tracking-widest hidden sm:inline">
-                  {currentLook.subtitle}
-                </span>
               </div>
-            </div>
-          </div>
+            </Tilt3DStage>
+          </Reveal3D>
 
           {/* Right: Bespoke Craft Breakdown & Quick Ensemble Buy */}
-          <div className="lg:col-span-5 space-y-4 sm:space-y-6">
+          <Reveal3D direction="left" delay={120} className="lg:col-span-5 space-y-4 sm:space-y-6">
             <div className="space-y-1.5 sm:space-y-2">
               <span className="text-[11px] sm:text-xs uppercase tracking-[0.2em] text-brand-gold font-bold">
                 {currentLook.subtitle}
@@ -263,7 +267,7 @@ export default function LookbookBanner() {
               </a>
             </div>
 
-          </div>
+          </Reveal3D>
 
         </div>
 

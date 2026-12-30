@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
-import { ArrowRight, Sparkles, Star, ShieldCheck, Heart, ShoppingBag, Eye } from 'lucide-react';
+import { ArrowRight, Star, ShieldCheck, Sparkles, Layers } from 'lucide-react';
 import { eventBus, EVENTS } from '../../../core/eventBus/bus';
+import { Tilt3DStage } from '../../../core/ui/MotionPrimitives';
 
 export default function HeroSlider() {
   const [activeTab, setActiveTab] = useState(0);
@@ -9,6 +10,7 @@ export default function HeroSlider() {
     {
       title: "White Floral Mulmul Co-Ord Symphony",
       subtitle: "Jaipur Atelier • New Arrival Drop",
+      edition: "Edition 01",
       description: "Pure white cotton mulmul co-ord silhouette hand-printed with delicate floral motifs, modern square neckline, and flattering side drawstring tie-ups. Includes matching wide-leg palazzos.",
       cta: "Shop Co-Ord Set",
       badge: "New Arrival Drop",
@@ -24,6 +26,7 @@ export default function HeroSlider() {
     {
       title: "Pink Sequins Embroidered Flared Gown",
       subtitle: "Celebration Privé • Spring Festive Drop",
+      edition: "Edition 02",
       description: "Floor-length flared gown kurti crafted in delicate faux georgette accented with multithreaded floral Resham and glistening micro-sequin embroidery.",
       cta: "View Gown Kurti",
       badge: "Festive Bestseller",
@@ -40,38 +43,61 @@ export default function HeroSlider() {
 
   const current = heroDrops[activeTab];
 
-  return (
-    <section className="relative overflow-hidden bg-gradient-to-b from-brand-sand/30 via-brand-bg to-brand-bg pt-4 pb-12 sm:pt-6 sm:pb-16 lg:pt-10 lg:pb-24">
-      {/* Subtle Luxury Ambient Glow */}
-      <div className="absolute top-1/4 left-1/3 -translate-x-1/2 w-96 h-96 bg-brand-primary/10 rounded-full blur-3xl pointer-events-none" />
-      <div className="absolute top-1/3 right-10 w-80 h-80 bg-brand-gold/15 rounded-full blur-3xl pointer-events-none" />
+  const marqueeItems = [
+    'Maison Nailmores Jaipur',
+    '100% Pure Mulmul Cotton',
+    'Artisanal Handblock Silhouettes',
+    'Architectural Tailoring',
+    'Pan-India Express Dispatch',
+    'Couture Everyday Essentials'
+  ];
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 lg:gap-12 items-center">
+  return (
+    <section className="relative overflow-hidden pt-5 pb-0 sm:pt-8 lg:pt-12 border-b border-brand-border/60">
+      {/* Subtle Architectural Atelier Grid & 3D Studio Ambient Orbs */}
+      <div
+        className="absolute inset-0 pointer-events-none opacity-[0.35]"
+        style={{
+          backgroundImage:
+            'linear-gradient(to right, rgba(197,168,128,0.14) 1px, transparent 1px), linear-gradient(to bottom, rgba(197,168,128,0.14) 1px, transparent 1px)',
+          backgroundSize: '64px 64px'
+        }}
+      />
+      <div className="absolute -top-24 left-1/4 w-[420px] h-[420px] bg-brand-primary/10 rounded-full blur-3xl pointer-events-none" />
+      <div className="absolute top-1/3 -right-12 w-[380px] h-[380px] bg-brand-gold/20 rounded-full blur-3xl pointer-events-none" />
+
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 pb-12 sm:pb-16 lg:pb-24">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 sm:gap-10 lg:gap-14 items-center">
           
-          {/* Left: Magazine Typography & CTAs */}
-          <div className="lg:col-span-6 space-y-4 sm:space-y-6">
-            <div className="inline-flex items-center gap-2 px-3 py-1 sm:px-3.5 sm:py-1.5 rounded-full bg-white border border-brand-border/80 shadow-2xs">
-              <span className="w-2 h-2 rounded-full bg-brand-primary animate-ping"></span>
-              <span className="text-[9px] sm:text-[10px] uppercase tracking-[0.2em] sm:tracking-[0.24em] font-semibold text-brand-dark">
+          {/* Left: International Haute Editorial Typography & CTAs */}
+          <div className="lg:col-span-6 space-y-4 sm:space-y-6 animate-fadeIn">
+            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full glass-card text-brand-dark">
+              <span className="w-2 h-2 rounded-full bg-brand-primary animate-ping" />
+              <span className="text-[9px] sm:text-[10px] uppercase tracking-[0.22em] sm:tracking-[0.26em] font-semibold">
                 {current.badge}
               </span>
-              <span className="text-brand-gold font-serif italic text-xs">&mdash; Privé Collection</span>
+              <span className="text-brand-gold font-serif italic text-xs">&mdash; Privé Atelier</span>
             </div>
 
-            <h1 className="font-serif text-3xl sm:text-6xl lg:text-7xl font-normal leading-[1.12] sm:leading-[1.08] tracking-tight text-brand-dark">
-              Grace woven into <span className="italic font-light text-brand-primary">modern poetry.</span>
-            </h1>
+            <div className="space-y-2">
+              <p className="text-[10px] sm:text-[11px] uppercase tracking-[0.34em] text-brand-muted font-semibold flex items-center gap-2">
+                <Sparkles className="w-3.5 h-3.5 text-brand-gold" />
+                <span>{current.subtitle}</span>
+              </p>
+              <h1 className="font-serif text-4xl sm:text-6xl lg:text-[68px] font-normal leading-[1.06] tracking-tight text-brand-dark">
+                Grace woven into <span className="italic font-light text-brand-primary">modern poetry.</span>
+              </h1>
+            </div>
 
             <p className="text-xs sm:text-base text-brand-muted leading-relaxed font-light max-w-lg">
               {current.description}
             </p>
 
-            {/* CTAs & Micro Trust Pill */}
-            <div className="pt-2 flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 sm:gap-4">
+            {/* 3D Tactile CTAs */}
+            <div className="pt-2 flex flex-col sm:flex-row items-stretch sm:items-center gap-3 sm:gap-4">
               <a
                 href="#catalog"
-                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-brand-dark hover:bg-brand-primary text-white px-6 py-3.5 sm:px-8 sm:py-4 rounded-full text-xs font-semibold uppercase tracking-[0.16em] transition-all duration-300 shadow-md hover:shadow-xl hover:translate-x-0.5 group text-center"
+                className="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 bg-brand-dark hover:bg-brand-primary text-white px-7 py-3.5 sm:px-8 sm:py-4 rounded-full text-xs font-semibold uppercase tracking-[0.18em] transition-all duration-300 terracotta-glow hover:-translate-y-0.5 group text-center"
               >
                 <span>{current.cta}</span>
                 <ArrowRight className="w-4 h-4 text-brand-gold group-hover:translate-x-1 transition-transform" />
@@ -79,14 +105,15 @@ export default function HeroSlider() {
 
               <a
                 href="#lookbook"
-                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-3 sm:px-6 sm:py-4 rounded-full bg-white hover:bg-brand-sand/50 border border-brand-border text-brand-dark text-xs font-semibold uppercase tracking-[0.16em] transition-all text-center"
+                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3.5 sm:px-7 sm:py-4 rounded-full glass-card hover:bg-white text-brand-dark text-xs font-semibold uppercase tracking-[0.18em] transition-all duration-300 hover:-translate-y-0.5 text-center"
               >
+                <Layers className="w-3.5 h-3.5 text-brand-primary" />
                 <span>Runway Lookbook</span>
               </a>
             </div>
 
             {/* Social Proof Bar */}
-            <div className="pt-3 sm:pt-4 flex flex-wrap items-center gap-3 sm:gap-6 border-t border-brand-border/60 text-[10px] sm:text-[11px]">
+            <div className="pt-4 sm:pt-5 flex flex-wrap items-center gap-3 sm:gap-6 border-t border-brand-border/70 text-[10px] sm:text-[11px]">
               <div className="flex items-center gap-1.5">
                 <div className="flex text-amber-500">
                   {[...Array(5)].map((_, i) => (
@@ -94,64 +121,87 @@ export default function HeroSlider() {
                   ))}
                 </div>
                 <span className="text-xs font-bold text-brand-dark">4.9/5</span>
-                <span className="text-[10px] sm:text-[11px] text-brand-muted">(2,400+ reviews)</span>
+                <span className="text-[10px] sm:text-[11px] text-brand-muted">(2,400+ verified patrons)</span>
               </div>
-              <span className="hidden sm:inline w-1 h-1 rounded-full bg-brand-border"></span>
-              <div className="flex items-center gap-1 text-brand-muted">
+              <span className="hidden sm:inline w-1 h-1 rounded-full bg-brand-gold"></span>
+              <div className="flex items-center gap-1.5 text-brand-dark/80 font-medium">
                 <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" />
-                <span>100% Verified Jaipur Silk & Cotton</span>
+                <span>100% Pure Jaipur Mulmul & Silk</span>
               </div>
             </div>
           </div>
 
-          {/* Right: Architectural Image Frame with Floating Glass Card */}
-          <div className="lg:col-span-6 relative mt-4 lg:mt-0">
-            <div className="relative aspect-[4/5] sm:aspect-[3/4] rounded-2xl sm:rounded-3xl overflow-hidden shadow-2xl border-2 sm:border-4 border-white">
-              <img
-                src={current.heroImage}
-                alt={current.title}
-                className="w-full h-full object-cover object-top hover:scale-105 transition-transform duration-1000 ease-out"
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent pointer-events-none" />
+          {/* Right: Interactive 3D Tilted Gallery Stage with Studio Depth */}
+          <div className="lg:col-span-6 relative mt-2 lg:mt-0">
+            {/* Soft 3D Ambient Halo Ring Behind Sculpture Frame */}
+            <div className="hidden sm:block absolute -inset-4 rounded-[36px] border border-brand-gold/30 pointer-events-none transform rotate-2" />
+            <div className="hidden sm:block absolute -inset-2 rounded-[32px] border border-brand-primary/15 pointer-events-none transform -rotate-1" />
 
-              {/* Bottom Caption Overlay */}
-              <div className="hidden sm:block absolute bottom-6 left-6 right-6 text-white pointer-events-none">
-                <span className="text-[10px] uppercase tracking-widest text-brand-gold font-bold">
-                  {current.subtitle}
-                </span>
-                <h3 className="font-serif text-2xl font-normal leading-snug mt-0.5">
-                  {current.title}
-                </h3>
+            <Tilt3DStage maxTilt={6} scale={1.01} className="rounded-2xl sm:rounded-[30px]">
+              <div className="relative aspect-[4/5] sm:aspect-[3/4] rounded-2xl sm:rounded-[30px] overflow-hidden photo-studio-frame border-2 sm:border-[5px] border-white bg-brand-sand/40">
+                <img
+                  key={current.heroImage}
+                  src={current.heroImage}
+                  alt={current.title}
+                  className="w-full h-full object-cover object-top transition-transform duration-1000 ease-out hover:scale-105 animate-fadeIn"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-[#161311]/75 via-transparent to-black/10 pointer-events-none" />
+
+                {/* Top Left Edition Floating Stamp */}
+                <div className="absolute top-3 left-3 sm:top-5 sm:left-5 px-3 py-1 rounded-full bg-black/45 backdrop-blur-md border border-white/25 text-white text-[9px] sm:text-[10px] uppercase tracking-[0.22em] font-semibold">
+                  {current.edition} &bull; 3D Studio View
+                </div>
+
+                {/* Bottom Caption Overlay (Desktop) */}
+                <div className="hidden sm:block absolute bottom-7 left-7 right-7 text-white pointer-events-none">
+                  <span className="text-[10px] uppercase tracking-[0.25em] text-brand-gold font-bold">
+                    {current.subtitle}
+                  </span>
+                  <h3 className="font-serif text-2xl font-normal leading-snug mt-1 drop-shadow-md">
+                    {current.title}
+                  </h3>
+                </div>
               </div>
-            </div>
+            </Tilt3DStage>
 
-            {/* Floating Glassmorphic Product Card */}
-            <div className="absolute left-2.5 bottom-2.5 sm:-bottom-8 sm:-left-8 glass-card p-2 sm:p-3.5 rounded-xl sm:rounded-2xl shadow-xl sm:shadow-2xl flex items-center gap-2.5 sm:gap-3.5 max-w-[calc(100%-1.25rem)] sm:max-w-xs backdrop-blur-md bg-white/95 border border-white/80 animate-fadeIn hover:scale-105 transition-transform cursor-pointer"
-                 onClick={() => {
-                   eventBus.emit(EVENTS.VIEW_PRODUCT_DETAIL, current.featuredProduct.id);
-                 }}
+            {/* Realistic Studio Floor Shadow Under 3D Stage */}
+            <div className="hidden sm:block mx-auto w-4/5 h-6 -mt-2 rounded-full bg-brand-dark/20 blur-xl pointer-events-none" />
+
+            {/* Floating 3D Glassmorphic Featured Product Card */}
+            <div
+              className="absolute left-2.5 bottom-2.5 sm:-bottom-6 sm:-left-8 glass-card p-2.5 sm:p-3.5 rounded-xl sm:rounded-2xl flex items-center gap-2.5 sm:gap-3.5 max-w-[calc(100%-1.25rem)] sm:max-w-xs animate-float-slow hover:scale-105 transition-transform cursor-pointer z-30"
+              onClick={() => {
+                eventBus.emit(EVENTS.VIEW_PRODUCT_DETAIL, current.featuredProduct.id);
+              }}
             >
-              <img
-                src={current.featuredProduct.image}
-                alt={current.featuredProduct.name}
-                className="w-11 h-13 sm:w-14 sm:h-16 object-cover rounded-lg sm:rounded-xl bg-brand-sand shrink-0 shadow-xs"
-              />
+              <div className="relative shrink-0">
+                <img
+                  src={current.featuredProduct.image}
+                  alt={current.featuredProduct.name}
+                  className="w-11 h-14 sm:w-14 sm:h-16 object-cover rounded-lg sm:rounded-xl bg-brand-sand shadow-md border border-white"
+                />
+              </div>
               <div className="text-xs min-w-0 flex-1">
                 <div className="flex items-center gap-1 text-amber-500 text-[9px] sm:text-[10px] font-bold">
                   <Star className="w-3 h-3 fill-current shrink-0" />
-                  <span className="truncate">{current.featuredProduct.rating} Bestseller</span>
+                  <span className="truncate">{current.featuredProduct.rating} Signature Drop</span>
                 </div>
                 <h5 className="font-serif font-medium text-brand-dark truncate mt-0.5 text-xs sm:text-sm">
                   {current.featuredProduct.name}
                 </h5>
-                <span className="text-xs sm:text-sm font-bold text-brand-primary font-sans">
-                  ₹{current.featuredProduct.price.toLocaleString('en-IN')}
-                </span>
+                <div className="flex items-center justify-between mt-0.5">
+                  <span className="text-xs sm:text-sm font-bold text-brand-primary font-sans">
+                    ₹{current.featuredProduct.price.toLocaleString('en-IN')}
+                  </span>
+                  <span className="text-[9px] uppercase tracking-wider font-semibold text-brand-dark/70">
+                    Inspect &rarr;
+                  </span>
+                </div>
               </div>
             </div>
 
             {/* Floating Switch Tabs */}
-            <div className="absolute top-3 right-3 sm:top-4 sm:right-4 flex gap-1.5 glass-card p-1 sm:p-1.5 rounded-full">
+            <div className="absolute top-3 right-3 sm:top-5 sm:right-5 flex gap-1.5 glass-card p-1 sm:p-1.5 rounded-full z-30">
               {heroDrops.map((_, i) => (
                 <button
                   key={i}
@@ -165,6 +215,18 @@ export default function HeroSlider() {
             </div>
           </div>
 
+        </div>
+      </div>
+
+      {/* International Couture Marquee Strip */}
+      <div className="bg-[#181412] text-brand-sand/90 py-2.5 sm:py-3 border-t border-brand-gold/20 overflow-hidden select-none">
+        <div className="animate-marquee items-center gap-8 sm:gap-12 text-[9px] sm:text-[10px] uppercase tracking-[0.28em] font-medium">
+          {[...marqueeItems, ...marqueeItems].map((item, idx) => (
+            <span key={idx} className="inline-flex items-center gap-8 sm:gap-12 whitespace-nowrap">
+              <span>{item}</span>
+              <span className="w-1.5 h-1.5 rotate-45 bg-brand-gold inline-block" />
+            </span>
+          ))}
         </div>
       </div>
     </section>

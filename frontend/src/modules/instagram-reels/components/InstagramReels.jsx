@@ -5,6 +5,7 @@ import {
 } from 'lucide-react';
 import { eventBus, EVENTS } from '../../../core/eventBus/bus';
 import { API_BASE_URL } from '../../../config/api';
+import { Reveal3D, Tilt3DStage } from '../../../core/ui/MotionPrimitives';
 
 export default function InstagramReels() {
   const scrollRef = useRef(null);
@@ -115,11 +116,11 @@ export default function InstagramReels() {
   const activeReel = activeReelIndex !== null ? reels[activeReelIndex] : null;
 
   return (
-    <section className="py-12 sm:py-24 bg-brand-bg relative select-none">
+    <section className="py-12 sm:py-24 relative select-none">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         
         {/* Header with Scroll Controls */}
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6 sm:mb-8">
+        <Reveal3D className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6 sm:mb-8">
           <div>
             <div className="inline-flex items-center gap-1.5 text-[10px] uppercase tracking-[0.25em] font-bold text-brand-primary mb-2">
               <Instagram className="w-3.5 h-3.5" />
@@ -144,7 +145,7 @@ export default function InstagramReels() {
               disabled={!canScrollLeft}
               className={`w-10 h-10 rounded-full flex items-center justify-center border transition-all ${
                 canScrollLeft
-                  ? 'border-brand-dark bg-white hover:bg-brand-primary hover:text-white text-brand-dark shadow-xs'
+                  ? 'border-brand-dark bg-white hover:bg-brand-primary hover:text-white text-brand-dark shadow-sm hover:-translate-y-0.5'
                   : 'border-brand-border/60 bg-brand-sand/30 text-brand-muted/40 cursor-not-allowed'
               }`}
               aria-label="Previous reels"
@@ -157,7 +158,7 @@ export default function InstagramReels() {
               disabled={!canScrollRight}
               className={`w-10 h-10 rounded-full flex items-center justify-center border transition-all ${
                 canScrollRight
-                  ? 'border-brand-dark bg-white hover:bg-brand-primary hover:text-white text-brand-dark shadow-xs'
+                  ? 'border-brand-dark bg-white hover:bg-brand-primary hover:text-white text-brand-dark shadow-sm hover:-translate-y-0.5'
                   : 'border-brand-border/60 bg-brand-sand/30 text-brand-muted/40 cursor-not-allowed'
               }`}
               aria-label="Next reels"
@@ -165,86 +166,91 @@ export default function InstagramReels() {
               <ChevronRight className="w-5 h-5" />
             </button>
           </div>
-        </div>
+        </Reveal3D>
 
-        {/* Scrollable Video Reels Carousel */}
-        <div
-          ref={scrollRef}
-          onScroll={checkScroll}
-          className="flex gap-3 sm:gap-6 overflow-x-auto no-scrollbar scroll-smooth snap-x snap-mandatory pb-3 sm:pb-4 pt-1 -mx-4 px-4 sm:mx-0 sm:px-0"
-        >
-          {reels.map((reel, idx) => (
-            <div
-              key={reel.id}
-              onClick={() => openReelModal(idx)}
-              className="group relative shrink-0 w-[180px] sm:w-[260px] aspect-[9/16] rounded-2xl sm:rounded-3xl snap-start overflow-hidden shadow-sm hover:shadow-2xl transition-all duration-500 cursor-pointer bg-brand-dark border border-brand-border/80 hover:border-brand-primary/60 hover:-translate-y-1"
-            >
-              <img
-                src={reel.coverImage}
-                alt={reel.title}
-                onError={(e) => {
-                  e.currentTarget.onerror = null;
-                  e.currentTarget.src = 'https://images.meesho.com/images/products/1096061321/8kuz6_512.avif?width=512';
-                }}
-                className="w-full h-full object-cover group-hover:scale-108 transition-transform duration-700 opacity-90 group-hover:opacity-100"
-                loading="lazy"
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/25 to-transparent pointer-events-none" />
+        {/* Scrollable 3D Video Reels Carousel */}
+        <Reveal3D delay={100}>
+          <div
+            ref={scrollRef}
+            onScroll={checkScroll}
+            className="flex gap-3.5 sm:gap-6 overflow-x-auto no-scrollbar scroll-smooth snap-x snap-mandatory pb-5 pt-2 -mx-4 px-4 sm:mx-0 sm:px-0"
+          >
+            {reels.map((reel, idx) => (
+              <div key={reel.id} className="shrink-0 w-[180px] sm:w-[260px] snap-start">
+                <Tilt3DStage maxTilt={7} scale={1.02} className="rounded-2xl sm:rounded-3xl">
+                  <div
+                    onClick={() => openReelModal(idx)}
+                    className="group relative aspect-[9/16] rounded-2xl sm:rounded-3xl overflow-hidden photo-studio-frame transition-all duration-500 cursor-pointer bg-brand-dark border-2 border-white hover:border-brand-gold/60"
+                  >
+                    <img
+                      src={reel.coverImage}
+                      alt={reel.title}
+                      onError={(e) => {
+                        e.currentTarget.onerror = null;
+                        e.currentTarget.src = 'https://images.meesho.com/images/products/1096061321/8kuz6_512.avif?width=512';
+                      }}
+                      className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700 opacity-95 group-hover:opacity-100"
+                      loading="lazy"
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/20 to-transparent pointer-events-none" />
 
-              {/* Glowing Play Badge */}
-              <div className="absolute top-2.5 right-2.5 sm:top-3.5 sm:right-3.5 w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-white/25 backdrop-blur-md flex items-center justify-center text-white group-hover:scale-115 group-hover:bg-brand-primary transition-all duration-300 shadow-md">
-                <Play className="w-3.5 h-3.5 sm:w-4 sm:h-4 fill-current ml-0.5" />
-              </div>
-
-              {/* Top Reel Counter */}
-              <div className="absolute top-2.5 left-2.5 sm:top-3.5 sm:left-3.5">
-                <span className="px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-full text-[8px] sm:text-[9px] uppercase tracking-wider font-bold bg-black/40 text-brand-sand backdrop-blur-xs border border-white/10">
-                  Video Drop
-                </span>
-              </div>
-
-              {/* Caption, Views & Tagged Product */}
-              <div className="absolute inset-x-2.5 bottom-2.5 sm:inset-x-3.5 sm:bottom-3.5 text-white">
-                <div className="flex items-center justify-between text-[9px] sm:text-[10px] text-brand-gold font-bold mb-1 sm:mb-1.5">
-                  <div className="flex items-center gap-1">
-                    <Eye className="w-3 h-3" />
-                    <span>{reel.views} Views</span>
-                  </div>
-                  {reel.likes && (
-                    <div className="flex items-center gap-1 text-white/80">
-                      <Heart className="w-3 h-3 fill-rose-500 text-rose-500" />
-                      <span>{reel.likes}</span>
+                    {/* Glowing Play Badge */}
+                    <div className="absolute top-2.5 right-2.5 sm:top-3.5 sm:right-3.5 w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-white/25 backdrop-blur-md border border-white/40 flex items-center justify-center text-white group-hover:scale-115 group-hover:bg-brand-primary transition-all duration-300 shadow-lg">
+                      <Play className="w-3.5 h-3.5 sm:w-4 sm:h-4 fill-current ml-0.5" />
                     </div>
-                  )}
-                </div>
 
-                <p className="text-[11px] sm:text-xs font-normal leading-snug line-clamp-2 mb-2 sm:mb-2.5 font-serif">
-                  {reel.title}
-                </p>
+                    {/* Top Reel Counter */}
+                    <div className="absolute top-2.5 left-2.5 sm:top-3.5 sm:left-3.5">
+                      <span className="px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-full text-[8px] sm:text-[9px] uppercase tracking-wider font-bold bg-black/45 text-brand-sand backdrop-blur-md border border-white/15">
+                        Video Drop
+                      </span>
+                    </div>
 
-                {/* Tagged Kurti Button */}
-                <div
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    handleViewProduct(reel.productId);
-                  }}
-                  className="flex items-center justify-between p-1.5 sm:p-2 rounded-lg sm:rounded-xl bg-white/15 backdrop-blur-md border border-white/20 hover:bg-brand-primary hover:border-transparent transition-colors cursor-pointer"
-                  title="View Tagged Silhouette"
-                >
-                  <div className="truncate mr-2">
-                    <span className="text-[9px] sm:text-[10px] uppercase font-bold block truncate text-white">
-                      {reel.productName || 'Tagged Kurti'}
-                    </span>
-                    <span className="text-[9px] sm:text-[10px] text-brand-sand/90 font-mono">
-                      ₹{reel.productPrice?.toLocaleString('en-IN')}
-                    </span>
+                    {/* Caption, Views & Tagged Product */}
+                    <div className="absolute inset-x-2.5 bottom-2.5 sm:inset-x-3.5 sm:bottom-3.5 text-white">
+                      <div className="flex items-center justify-between text-[9px] sm:text-[10px] text-brand-gold font-bold mb-1 sm:mb-1.5">
+                        <div className="flex items-center gap-1">
+                          <Eye className="w-3 h-3" />
+                          <span>{reel.views} Views</span>
+                        </div>
+                        {reel.likes && (
+                          <div className="flex items-center gap-1 text-white/85">
+                            <Heart className="w-3 h-3 fill-rose-500 text-rose-500" />
+                            <span>{reel.likes}</span>
+                          </div>
+                        )}
+                      </div>
+
+                      <p className="text-[11px] sm:text-xs font-normal leading-snug line-clamp-2 mb-2 sm:mb-2.5 font-serif">
+                        {reel.title}
+                      </p>
+
+                      {/* Tagged Kurti Button */}
+                      <div
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          handleViewProduct(reel.productId);
+                        }}
+                        className="flex items-center justify-between p-1.5 sm:p-2 rounded-lg sm:rounded-xl bg-white/15 backdrop-blur-md border border-white/25 hover:bg-brand-primary hover:border-transparent transition-colors cursor-pointer"
+                        title="View Tagged Silhouette"
+                      >
+                        <div className="truncate mr-2">
+                          <span className="text-[9px] sm:text-[10px] uppercase font-bold block truncate text-white">
+                            {reel.productName || 'Tagged Kurti'}
+                          </span>
+                          <span className="text-[9px] sm:text-[10px] text-brand-sand/90 font-mono">
+                            ₹{reel.productPrice?.toLocaleString('en-IN')}
+                          </span>
+                        </div>
+                        <ShoppingBag className="w-3 h-3 sm:w-3.5 sm:h-3.5 shrink-0 text-white" />
+                      </div>
+                    </div>
                   </div>
-                  <ShoppingBag className="w-3 h-3 sm:w-3.5 sm:h-3.5 shrink-0 text-white" />
-                </div>
+                </Tilt3DStage>
               </div>
-            </div>
-          ))}
-        </div>
+            ))}
+          </div>
+        </Reveal3D>
 
       </div>
 

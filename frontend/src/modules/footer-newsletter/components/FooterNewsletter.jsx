@@ -1,6 +1,8 @@
 import React, { useState } from 'react';
 import { Mail, CheckCircle2, Instagram, Facebook, Twitter, Phone, MapPin } from 'lucide-react';
 import { eventBus, EVENTS } from '../../../core/eventBus/bus';
+import Logo from '../../../core/branding/Logo';
+import { Reveal3D } from '../../../core/ui/MotionPrimitives';
 
 export default function FooterNewsletter() {
   const [email, setEmail] = useState('');
@@ -24,9 +26,9 @@ export default function FooterNewsletter() {
   };
 
   return (
-    <footer className="bg-brand-dark text-white pt-10 sm:pt-16 pb-8 sm:pb-12 border-t border-brand-border/20">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="bg-white/5 border border-white/10 rounded-2xl p-5 sm:p-10 mb-10 sm:mb-14 text-center max-w-3xl mx-auto">
+    <footer className="luxury-gradient text-white pt-12 sm:pt-16 pb-8 sm:pb-12 border-t border-brand-gold/25 relative overflow-hidden">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+        <Reveal3D className="bg-white/[0.06] backdrop-blur-xl border border-white/15 rounded-2xl sm:rounded-3xl p-5 sm:p-10 mb-10 sm:mb-14 text-center max-w-3xl mx-auto shadow-2xl">
           <span className="text-[10px] sm:text-[11px] font-semibold uppercase tracking-[0.2em] text-brand-gold">
             Join The Nailmores Circle
           </span>
@@ -62,17 +64,12 @@ export default function FooterNewsletter() {
               </button>
             </form>
           )}
-        </div>
+        </Reveal3D>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-6 sm:gap-8 pb-8 sm:pb-12 border-b border-white/10">
           <div className="lg:col-span-2 space-y-4">
             <div className="text-left">
-              <span className="font-serif text-2xl tracking-[0.18em] font-medium text-white uppercase">
-                nailmores
-              </span>
-              <div className="text-[10px] tracking-[0.3em] uppercase text-brand-gold font-sans font-medium mt-0.5">
-                Pure Kurti & Sets Studio &bull; Jaipur
-              </div>
+              <Logo size="sm" tone="light" showTagline />
             </div>
             <p className="text-xs text-brand-sand/70 leading-relaxed font-light max-w-sm">
               Handcrafted women's kurtis, tunics, matching pants, and everyday co-ords crafted with 100% breathable Jaipur mulmul cotton.

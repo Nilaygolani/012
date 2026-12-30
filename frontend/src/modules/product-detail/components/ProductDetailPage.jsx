@@ -6,6 +6,7 @@ import {
 import { eventBus, EVENTS } from '../../../core/eventBus/bus';
 import { useAuthStore } from '../../../core/auth/authStore';
 import { API_BASE_URL } from '../../../config/api';
+import { Reveal3D, Tilt3DStage } from '../../../core/ui/MotionPrimitives';
 
 export default function ProductDetailPage({ productId, onBack }) {
   const [product, setProduct] = useState(null);
@@ -291,8 +292,8 @@ export default function ProductDetailPage({ productId, onBack }) {
               </div>
             )}
 
-            {/* Main High-Res Image Frame with Native Finger Swipe & Horizontal Scroll */}
-            <div className="relative aspect-[3/4] w-full rounded-2xl sm:rounded-3xl overflow-hidden bg-white shadow-xl border border-brand-border/80 group">
+            {/* Main High-Res 3D Studio Image Frame with Native Finger Swipe & Horizontal Scroll */}
+            <div className="relative aspect-[3/4] w-full rounded-2xl sm:rounded-3xl overflow-hidden bg-white photo-studio-frame border-2 border-white group">
               {/* Swipeable / Scrollable Images Container */}
               <div
                 ref={mainGalleryRef}
@@ -759,10 +760,10 @@ export default function ProductDetailPage({ productId, onBack }) {
 
         {/* You May Also Love (Related Kurtis & Bottoms) - Scrollable All Products Carousel */}
         {relatedProducts.length > 0 && (
-          <section className="pt-10 sm:pt-14 pb-12 border-t border-brand-border/60">
+          <Reveal3D className="pt-10 sm:pt-14 pb-12 border-t border-brand-border/60">
             <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6 sm:mb-8">
               <div>
-                <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-brand-sand text-brand-primary text-[10px] font-bold uppercase tracking-[0.2em] mb-2">
+                <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-brand-sand/80 border border-brand-gold/30 text-brand-primary text-[10px] font-bold uppercase tracking-[0.2em] mb-2">
                   <Sparkles className="w-3 h-3 text-brand-gold" />
                   <span>Curated Atelier Recommendations</span>
                 </div>
@@ -785,7 +786,7 @@ export default function ProductDetailPage({ productId, onBack }) {
                   disabled={!canScrollLeftRel}
                   className={`w-9 h-9 sm:w-10 sm:h-10 rounded-full flex items-center justify-center border transition-all ${
                     canScrollLeftRel
-                      ? 'border-brand-dark bg-white hover:bg-brand-primary hover:text-white text-brand-dark shadow-xs'
+                      ? 'border-brand-dark bg-white hover:bg-brand-primary hover:text-white text-brand-dark shadow-sm'
                       : 'border-brand-border/60 bg-brand-sand/30 text-brand-muted/40 cursor-not-allowed'
                   }`}
                   aria-label="Previous products"
@@ -798,7 +799,7 @@ export default function ProductDetailPage({ productId, onBack }) {
                   disabled={!canScrollRightRel}
                   className={`w-9 h-9 sm:w-10 sm:h-10 rounded-full flex items-center justify-center border transition-all ${
                     canScrollRightRel
-                      ? 'border-brand-dark bg-white hover:bg-brand-primary hover:text-white text-brand-dark shadow-xs'
+                      ? 'border-brand-dark bg-white hover:bg-brand-primary hover:text-white text-brand-dark shadow-sm'
                       : 'border-brand-border/60 bg-brand-sand/30 text-brand-muted/40 cursor-not-allowed'
                   }`}
                   aria-label="Next products"
@@ -812,52 +813,58 @@ export default function ProductDetailPage({ productId, onBack }) {
             <div
               ref={relatedScrollRef}
               onScroll={checkRelatedScroll}
-              className="flex gap-3 sm:gap-6 overflow-x-auto no-scrollbar scroll-smooth snap-x snap-mandatory pb-4 pt-1 -mx-4 px-4 sm:mx-0 sm:px-0"
+              className="flex gap-3 sm:gap-6 overflow-x-auto no-scrollbar scroll-smooth snap-x snap-mandatory pb-5 pt-2 -mx-4 px-4 sm:mx-0 sm:px-0"
             >
               {relatedProducts.map((rel) => (
                 <div
                   key={rel.id}
-                  onClick={() => {
-                    eventBus.emit(EVENTS.VIEW_PRODUCT_DETAIL, rel.id);
-                    window.scrollTo({ top: 0, behavior: 'smooth' });
-                  }}
-                  className="group relative cursor-pointer flex flex-col shrink-0 w-[165px] sm:w-[220px] lg:w-[calc(25%-1.125rem)] snap-start overflow-hidden rounded-2xl bg-white border border-brand-border/80 hover:border-brand-primary/50 transition-all duration-300 shadow-2xs hover:shadow-xl hover:-translate-y-1"
+                  className="shrink-0 w-[165px] sm:w-[220px] lg:w-[calc(25%-1.125rem)] snap-start"
                 >
-                  <div className="relative aspect-[3/4] w-full overflow-hidden bg-brand-sand/30">
-                    <img
-                      src={rel.image}
-                      alt={rel.name}
-                      className="w-full h-full object-cover object-top group-hover:scale-106 transition-transform duration-500 ease-out"
-                      loading="lazy"
-                    />
-                    {rel.badge && (
-                      <span className="absolute top-2 left-2 px-2 py-0.5 rounded-full text-[8px] sm:text-[9px] uppercase tracking-wider font-bold bg-brand-dark/90 text-brand-sand backdrop-blur-xs">
-                        {rel.badge}
-                      </span>
-                    )}
-                  </div>
-                  <div className="p-3 sm:p-3.5 flex flex-col flex-1">
-                    <span className="text-[9px] sm:text-[10px] uppercase font-bold text-brand-primary tracking-wider mb-1 truncate">
-                      {rel.category}
-                    </span>
-                    <h5 className="font-serif font-medium text-xs sm:text-sm text-brand-dark line-clamp-1 group-hover:text-brand-primary transition-colors">
-                      {rel.name}
-                    </h5>
-                    <div className="mt-auto pt-2 flex items-baseline justify-between border-t border-brand-border/40">
-                      <span className="text-xs sm:text-sm font-bold text-brand-dark font-sans">
-                        ₹{rel.price?.toLocaleString('en-IN')}
-                      </span>
-                      {rel.originalPrice && rel.originalPrice > rel.price && (
-                        <span className="text-[10px] sm:text-xs text-brand-muted line-through font-sans">
-                          ₹{rel.originalPrice?.toLocaleString('en-IN')}
+                  <Tilt3DStage maxTilt={6} scale={1.015} className="rounded-2xl h-full">
+                    <div
+                      onClick={() => {
+                        eventBus.emit(EVENTS.VIEW_PRODUCT_DETAIL, rel.id);
+                        window.scrollTo({ top: 0, behavior: 'smooth' });
+                      }}
+                      className="group relative cursor-pointer flex flex-col h-full overflow-hidden rounded-2xl atelier-card-3d border border-white hover:border-brand-gold/50 transition-all duration-300"
+                    >
+                      <div className="relative aspect-[3/4] w-full overflow-hidden bg-brand-sand/30">
+                        <img
+                          src={rel.image}
+                          alt={rel.name}
+                          className="w-full h-full object-cover object-top group-hover:scale-108 transition-transform duration-500 ease-out"
+                          loading="lazy"
+                        />
+                        {rel.badge && (
+                          <span className="absolute top-2 left-2 px-2 py-0.5 rounded-full text-[8px] sm:text-[9px] uppercase tracking-wider font-bold bg-[#181412]/85 text-brand-sand backdrop-blur-xs border border-brand-gold/30">
+                            {rel.badge}
+                          </span>
+                        )}
+                      </div>
+                      <div className="p-3 sm:p-3.5 flex flex-col flex-1">
+                        <span className="text-[9px] sm:text-[10px] uppercase font-bold text-brand-primary tracking-wider mb-1 truncate">
+                          {rel.category}
                         </span>
-                      )}
+                        <h5 className="font-serif font-medium text-xs sm:text-sm text-brand-dark line-clamp-1 group-hover:text-brand-primary transition-colors">
+                          {rel.name}
+                        </h5>
+                        <div className="mt-auto pt-2 flex items-baseline justify-between border-t border-brand-border/40">
+                          <span className="text-xs sm:text-sm font-bold text-brand-dark font-sans">
+                            ₹{rel.price?.toLocaleString('en-IN')}
+                          </span>
+                          {rel.originalPrice && rel.originalPrice > rel.price && (
+                            <span className="text-[10px] sm:text-xs text-brand-muted line-through font-sans">
+                              ₹{rel.originalPrice?.toLocaleString('en-IN')}
+                            </span>
+                          )}
+                        </div>
+                      </div>
                     </div>
-                  </div>
+                  </Tilt3DStage>
                 </div>
               ))}
             </div>
-          </section>
+          </Reveal3D>
         )}
 
       </div>

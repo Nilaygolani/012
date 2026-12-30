@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" fill="none">
+  <defs>
+    <mask id="cut-bar2">
+      <rect width="200" height="200" fill="white" />
+      <line x1="38" y1="49" x2="137" y2="164" stroke="black" stroke-width="24" />
+    </mask>
+    <mask id="cut-bar3">
+      <rect width="200" height="200" fill="white" />
+      <line x1="110" y1="101" x2="164" y2="47" stroke="black" stroke-width="23" />
+    </mask>
+  </defs>
+  <path fill="currentColor" mask="url(#cut-bar2)" d="M62,30 L71,40.5 V174 H62 Z" />
+  <path fill="currentColor" mask="url(#cut-bar3)" d="M126,30 H135 V174 L126,163.5 Z" />
+  <path fill="currentColor" d="M40,42 L135,152.5 V174 L49,74 V160 H40 Z" />
+  <path fill="currentColor" d="M62,30 L113,89.5 L162,40.5 V160 H153 V62.5 L113,102.5 L62,43.5 Z" />
+</svg>

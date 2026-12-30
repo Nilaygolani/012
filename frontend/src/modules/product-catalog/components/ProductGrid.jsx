@@ -1,8 +1,9 @@
 import React, { useState, useEffect, useRef } from 'react';
 import ProductCard from './ProductCard';
-import { Sparkles, Loader2, ChevronLeft, ChevronRight, SlidersHorizontal } from 'lucide-react';
+import { Sparkles, Loader2, ChevronLeft, ChevronRight } from 'lucide-react';
 import { eventBus, EVENTS } from '../../../core/eventBus/bus';
 import { API_BASE_URL } from '../../../config/api';
+import { Reveal3D } from '../../../core/ui/MotionPrimitives';
 
 const TABS = [
   { id: 'all', label: 'All Silhouettes' },
@@ -121,81 +122,84 @@ function AutoScrollShelf({
   if (!displayItems || displayItems.length === 0) return null;
 
   return (
-    <div
+    <Reveal3D
       className="mb-14 last:mb-0"
-      onMouseEnter={() => setIsHovered(true)}
-      onMouseLeave={() => setIsHovered(false)}
     >
-      {/* Shelf Header */}
-      <div className="flex items-end justify-between mb-5 pb-3 border-b border-brand-border/60">
-        <div>
-          <div className="flex items-center gap-2 mb-1">
-            {badge && (
-              <span className="px-2.5 py-0.5 rounded-full text-[9px] font-bold uppercase tracking-wider bg-brand-primary/10 text-brand-primary">
-                {badge}
-              </span>
-            )}
-            <span className="text-[11px] font-mono text-brand-muted">
-              {products.length} {products.length === 1 ? 'Design' : 'Designs'} &bull; Auto-sliding
-            </span>
-          </div>
-          <h3 className="font-serif text-xl sm:text-2xl font-normal text-brand-dark">
-            {title}
-          </h3>
-          {subtitle && (
-            <p className="text-xs text-brand-muted mt-0.5 font-light">{subtitle}</p>
-          )}
-        </div>
-
-        {/* Carousel Arrow Controls */}
-        <div className="flex items-center gap-2">
-          {products.length > 4 && (
-            <>
-              <button
-                onClick={() => handleManualScroll('left')}
-                disabled={!canScrollLeft}
-                className={`w-8 h-8 rounded-full flex items-center justify-center border transition-all ${
-                  canScrollLeft
-                    ? 'border-brand-dark bg-white hover:bg-brand-primary hover:text-white text-brand-dark shadow-xs'
-                    : 'border-brand-border/60 bg-brand-sand/30 text-brand-muted/40 cursor-not-allowed'
-                }`}
-                aria-label="Previous items"
-              >
-                <ChevronLeft className="w-4 h-4" />
-              </button>
-              <button
-                onClick={() => handleManualScroll('right')}
-                disabled={!canScrollRight}
-                className={`w-8 h-8 rounded-full flex items-center justify-center border transition-all ${
-                  canScrollRight
-                    ? 'border-brand-dark bg-white hover:bg-brand-primary hover:text-white text-brand-dark shadow-xs'
-                    : 'border-brand-border/60 bg-brand-sand/30 text-brand-muted/40 cursor-not-allowed'
-                }`}
-                aria-label="Next items"
-              >
-                <ChevronRight className="w-4 h-4" />
-              </button>
-            </>
-          )}
-        </div>
-      </div>
-
-      {/* Horizontal Scroll Track: Exactly 4 cards visible across desktop */}
       <div
-        ref={scrollRef}
-        onScroll={checkScroll}
-        className="flex gap-3 sm:gap-6 overflow-x-auto no-scrollbar scroll-smooth snap-x snap-mandatory pb-3 -mx-4 px-4 sm:mx-0 sm:px-0"
+        onMouseEnter={() => setIsHovered(true)}
+        onMouseLeave={() => setIsHovered(false)}
       >
-        {displayItems.map((product) => (
-          <div
-            key={product.id}
-            className="w-[calc(50%-6px)] sm:w-[calc(50%-0.75rem)] lg:w-[calc(25%-1.125rem)] shrink-0 snap-start"
-          >
-            <ProductCard product={product} />
+        {/* Shelf Header */}
+        <div className="flex items-end justify-between mb-5 pb-3 border-b border-brand-border/60">
+          <div>
+            <div className="flex items-center gap-2 mb-1">
+              {badge && (
+                <span className="px-2.5 py-0.5 rounded-full text-[9px] font-bold uppercase tracking-wider bg-brand-primary/10 text-brand-primary border border-brand-primary/15">
+                  {badge}
+                </span>
+              )}
+              <span className="text-[11px] font-mono text-brand-muted">
+                {products.length} {products.length === 1 ? 'Design' : 'Designs'} &bull; Studio Reel
+              </span>
+            </div>
+            <h3 className="font-serif text-xl sm:text-3xl font-normal text-brand-dark">
+              {title}
+            </h3>
+            {subtitle && (
+              <p className="text-xs text-brand-muted mt-0.5 font-light">{subtitle}</p>
+            )}
           </div>
-        ))}
+
+          {/* Carousel Arrow Controls */}
+          <div className="flex items-center gap-2">
+            {products.length > 4 && (
+              <>
+                <button
+                  onClick={() => handleManualScroll('left')}
+                  disabled={!canScrollLeft}
+                  className={`w-9 h-9 rounded-full flex items-center justify-center border transition-all ${
+                    canScrollLeft
+                      ? 'border-brand-dark bg-white hover:bg-brand-primary hover:text-white text-brand-dark shadow-sm hover:-translate-y-0.5'
+                      : 'border-brand-border/60 bg-brand-sand/30 text-brand-muted/40 cursor-not-allowed'
+                  }`}
+                  aria-label="Previous items"
+                >
+                  <ChevronLeft className="w-4 h-4" />
+                </button>
+                <button
+                  onClick={() => handleManualScroll('right')}
+                  disabled={!canScrollRight}
+                  className={`w-9 h-9 rounded-full flex items-center justify-center border transition-all ${
+                    canScrollRight
+                      ? 'border-brand-dark bg-white hover:bg-brand-primary hover:text-white text-brand-dark shadow-sm hover:-translate-y-0.5'
+                      : 'border-brand-border/60 bg-brand-sand/30 text-brand-muted/40 cursor-not-allowed'
+                  }`}
+                  aria-label="Next items"
+                >
+                  <ChevronRight className="w-4 h-4" />
+                </button>
+              </>
+            )}
+          </div>
+        </div>
+
+        {/* Horizontal Scroll Track: Exactly 4 cards visible across desktop */}
+        <div
+          ref={scrollRef}
+          onScroll={checkScroll}
+          className="flex gap-3 sm:gap-6 overflow-x-auto no-scrollbar scroll-smooth snap-x snap-mandatory pb-5 pt-2 -mx-4 px-4 sm:mx-0 sm:px-0"
+        >
+          {displayItems.map((product) => (
+            <div
+              key={product.id}
+              className="w-[calc(50%-6px)] sm:w-[calc(50%-0.75rem)] lg:w-[calc(25%-1.125rem)] shrink-0 snap-start"
+            >
+              <ProductCard product={product} />
+            </div>
+          ))}
+        </div>
       </div>
-    </div>
+    </Reveal3D>
   );
 }
 
@@ -288,13 +292,13 @@ export default function ProductGrid() {
   }));
 
   return (
-    <section id="catalog" className="py-12 sm:py-20 bg-brand-bg scroll-mt-20">
+    <section id="catalog" className="py-12 sm:py-20 scroll-mt-20 relative">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         
         {/* Section Header */}
-        <div className="flex flex-col md:flex-row md:items-end justify-between mb-6 sm:mb-10 pb-4 sm:pb-6 border-b border-brand-border/60">
+        <Reveal3D className="flex flex-col md:flex-row md:items-end justify-between mb-6 sm:mb-10 pb-4 sm:pb-6 border-b border-brand-border/60">
           <div>
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-brand-sand text-brand-primary text-[10px] uppercase tracking-[0.25em] font-semibold mb-2">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full glass-card text-brand-primary text-[10px] uppercase tracking-[0.25em] font-semibold mb-2">
               <Sparkles className="w-3.5 h-3.5 text-brand-gold" />
               <span>Kurtis, Tops & Matching Bottoms</span>
             </div>
@@ -306,10 +310,10 @@ export default function ProductGrid() {
           <p className="text-xs sm:text-sm text-brand-muted max-w-sm mt-2 md:mt-0 font-light">
             Every kurti is cut from pure Jaipur mulmul cotton, tailored for everyday poise and effortless pairing.
           </p>
-        </div>
+        </Reveal3D>
 
         {/* Filter Tabs & Sorting Bar */}
-        <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3 sm:gap-4 mb-6 sm:mb-10">
+        <Reveal3D delay={80} className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3 sm:gap-4 mb-6 sm:mb-10">
           {/* Pills Tabs */}
           <div className="flex items-center gap-1.5 sm:gap-2 overflow-x-auto w-full md:w-auto pb-2 md:pb-0 no-scrollbar">
             {TABS.map((tab) => (
@@ -318,8 +322,8 @@ export default function ProductGrid() {
                 onClick={() => setActiveTab(tab.id)}
                 className={`px-3.5 py-2 sm:px-5 sm:py-2.5 rounded-full text-[11px] sm:text-xs font-semibold uppercase tracking-wider transition-all whitespace-nowrap shrink-0 ${
                   activeTab === tab.id
-                    ? 'bg-brand-dark text-white shadow-md'
-                    : 'bg-white hover:bg-brand-sand/50 text-brand-dark border border-brand-border/70'
+                    ? 'bg-brand-dark text-white terracotta-glow -translate-y-0.5'
+                    : 'glass-card hover:bg-white text-brand-dark'
                 }`}
               >
                 {tab.label}
@@ -333,7 +337,7 @@ export default function ProductGrid() {
             <select
               value={sortBy}
               onChange={(e) => setSortBy(e.target.value)}
-              className="bg-white border border-brand-border rounded-full px-3 py-1.5 sm:px-4 sm:py-2 text-[11px] sm:text-xs font-medium text-brand-dark focus:outline-none focus:ring-1 focus:ring-brand-primary cursor-pointer shadow-2xs"
+              className="glass-card rounded-full px-3 py-1.5 sm:px-4 sm:py-2 text-[11px] sm:text-xs font-medium text-brand-dark focus:outline-none focus:ring-1 focus:ring-brand-primary cursor-pointer"
             >
               <option value="featured">Featured Runway</option>
               <option value="price-low">Price: Low to High</option>
@@ -341,7 +345,7 @@ export default function ProductGrid() {
               <option value="rating">Top Patron Rated</option>
             </select>
           </div>
-        </div>
+        </Reveal3D>
 
         {/* Loading State */}
         {loading && products.length === 0 ? (
