@@ -9,21 +9,48 @@ export default function HeroSlider() {
   const [activeTab, setActiveTab] = useState(0);
   const [showSponsorAd, setShowSponsorAd] = useState(true);
   const [sponsorClosing, setSponsorClosing] = useState(false);
+  const [manuallyClosed, setManuallyClosed] = useState(false);
+  const [adCycleKey, setAdCycleKey] = useState(0);
 
-  const dismissSponsorAd = () => {
-    if (sponsorClosing || !showSponsorAd) return;
+  // Manual close via X button -> stays closed permanently for this session
+  const handleManualClose = () => {
+    setManuallyClosed(true);
     setSponsorClosing(true);
-    setTimeout(() => setShowSponsorAd(false), 450);
+    setTimeout(() => {
+      setShowSponsorAd(false);
+      setSponsorClosing(false);
+    }, 450);
   };
 
-  // Auto-hide partner banner after 8 seconds
+  // Auto cycle: visible 8s -> hidden 3.5s -> pops back up with fresh 3D animation (unless manually closed)
   useEffect(() => {
-    if (!showSponsorAd) return;
-    const timer = setTimeout(() => {
-      dismissSponsorAd();
-    }, 8000);
-    return () => clearTimeout(timer);
-  }, [showSponsorAd]);
+    if (manuallyClosed) return;
+
+    let hideTimer;
+    let collapseTimer;
+    let reappearTimer;
+
+    if (showSponsorAd) {
+      hideTimer = setTimeout(() => {
+        setSponsorClosing(true);
+        collapseTimer = setTimeout(() => {
+          setShowSponsorAd(false);
+          setSponsorClosing(false);
+        }, 450);
+      }, 8000);
+    } else {
+      reappearTimer = setTimeout(() => {
+        setAdCycleKey((k) => k + 1);
+        setShowSponsorAd(true);
+      }, 3500);
+    }
+
+    return () => {
+      clearTimeout(hideTimer);
+      clearTimeout(collapseTimer);
+      clearTimeout(reappearTimer);
+    };
+  }, [showSponsorAd, manuallyClosed]);
 
   // Same-tab navigation so browser Back button returns straight to Nailmores
   const handleSponsorClick = () => {
@@ -99,6 +126,7 @@ export default function HeroSlider() {
             {/* Workable 3D Pop-Up & Glowing Partner Spotlight Banner (Auto-hides in 8s or via Top-Left Close) */}
             {showSponsorAd && (
               <div
+                key={adCycleKey}
                 className={`transition-all duration-500 ease-out origin-top ${
                   sponsorClosing
                     ? 'opacity-0 scale-95 -translate-y-2 max-h-0 overflow-hidden !m-0'
@@ -121,7 +149,7 @@ export default function HeroSlider() {
                       type="button"
                       onClick={(e) => {
                         e.stopPropagation();
-                        dismissSponsorAd();
+                        handleManualClose();
                       }}
                       aria-label="Close advertisement"
                       title="Close ad"
