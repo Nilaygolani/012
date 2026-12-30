@@ -1,16 +1,14 @@
 import React, { useState, useEffect } from 'react';
-import { ArrowRight, Star, ShieldCheck, Sparkles, Layers, X, ExternalLink } from 'lucide-react';
+import { ArrowRight, Star, ShieldCheck, Sparkles, Layers, X } from 'lucide-react';
 import { eventBus, EVENTS } from '../../../core/eventBus/bus';
 import { Tilt3DStage } from '../../../core/ui/MotionPrimitives';
 
-// Optional destination URL if you want clicking the FRIYO banner to open an external website
-const SPONSOR_AD_URL = '';
+const SPONSOR_AD_URL = 'https://friyo.onrender.com/';
 
 export default function HeroSlider() {
   const [activeTab, setActiveTab] = useState(0);
   const [showSponsorAd, setShowSponsorAd] = useState(true);
   const [sponsorClosing, setSponsorClosing] = useState(false);
-  const [sponsorModalOpen, setSponsorModalOpen] = useState(false);
 
   const dismissSponsorAd = () => {
     if (sponsorClosing || !showSponsorAd) return;
@@ -18,21 +16,18 @@ export default function HeroSlider() {
     setTimeout(() => setShowSponsorAd(false), 450);
   };
 
-  // Auto-hide partner banner after 8 seconds (unless user opened its preview modal)
+  // Auto-hide partner banner after 8 seconds
   useEffect(() => {
-    if (!showSponsorAd || sponsorModalOpen) return;
+    if (!showSponsorAd) return;
     const timer = setTimeout(() => {
       dismissSponsorAd();
     }, 8000);
     return () => clearTimeout(timer);
-  }, [showSponsorAd, sponsorModalOpen]);
+  }, [showSponsorAd]);
 
+  // Same-tab navigation so browser Back button returns straight to Nailmores
   const handleSponsorClick = () => {
-    if (SPONSOR_AD_URL) {
-      window.open(SPONSOR_AD_URL, '_blank', 'noopener,noreferrer');
-    } else {
-      setSponsorModalOpen(true);
-    }
+    window.location.assign(SPONSOR_AD_URL);
   };
 
   const heroDrops = [
@@ -156,11 +151,9 @@ export default function HeroSlider() {
                     </div>
 
                     {/* Subtle 8-second Auto-Hide Gold Progress Strip */}
-                    {!sponsorModalOpen && (
-                      <div className="h-[2.5px] w-full bg-brand-dark/15 overflow-hidden">
-                        <div className="h-full w-full bg-gradient-to-r from-brand-gold via-brand-primary to-brand-gold animate-ad-timer" />
-                      </div>
-                    )}
+                    <div className="h-[2.5px] w-full bg-brand-dark/15 overflow-hidden">
+                      <div className="h-full w-full bg-gradient-to-r from-brand-gold via-brand-primary to-brand-gold animate-ad-timer" />
+                    </div>
                   </div>
                 </Tilt3DStage>
               </div>
@@ -312,56 +305,6 @@ export default function HeroSlider() {
 
         </div>
       </div>
-
-      {/* Interactive Sponsor Spotlight Modal when user clicks FRIYO banner */}
-      {sponsorModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-md p-4 animate-fadeIn">
-          <div className="absolute inset-0" onClick={() => setSponsorModalOpen(false)} />
-          <div className="relative z-10 w-full max-w-xl glass-card rounded-2xl sm:rounded-3xl p-4 sm:p-6 shadow-2xl border border-brand-gold/50 animate-popup-3d">
-            <button
-              type="button"
-              onClick={() => setSponsorModalOpen(false)}
-              aria-label="Close spotlight"
-              className="absolute top-3 left-3 z-20 w-8 h-8 rounded-full bg-[#181412] hover:bg-brand-primary text-white border border-brand-gold/50 flex items-center justify-center shadow-lg transition-transform hover:scale-110"
-            >
-              <X className="w-4 h-4" />
-            </button>
-
-            <div className="rounded-xl overflow-hidden border border-brand-gold/40 mb-4">
-              <img
-                src="/friyo-ad.jpg"
-                alt="FRIYO Premium Premixes"
-                className="w-full h-auto object-cover scale-[1.04]"
-              />
-            </div>
-
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-              <div>
-                <span className="text-[10px] uppercase tracking-[0.22em] font-bold text-brand-primary">
-                  Featured Partner Spotlight
-                </span>
-                <h4 className="font-serif text-xl sm:text-2xl text-brand-dark">
-                  FRIYO — Premium Dessert Premixes
-                </h4>
-                <p className="text-xs text-brand-muted mt-0.5">
-                  Cake &bull; Brownie &bull; Waffle &bull; Softy Mixes
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={() => {
-                  setSponsorModalOpen(false);
-                  dismissSponsorAd();
-                }}
-                className="inline-flex items-center justify-center gap-2 bg-brand-dark hover:bg-brand-primary text-white px-5 py-2.5 rounded-full text-xs font-semibold uppercase tracking-wider transition-colors shrink-0"
-              >
-                <span>Back to Store</span>
-                <ExternalLink className="w-3.5 h-3.5 text-brand-gold" />
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
 
       {/* International Couture Marquee Strip */}
       <div className="bg-[#181412] text-brand-sand/90 py-2.5 sm:py-3 border-t border-brand-gold/20 overflow-hidden select-none">
