@@ -128,6 +128,65 @@
   to { opacity: 1; transform: translateX(0); }
 }
 
+@keyframes popUp3D {
+  0% {
+    opacity: 0;
+    transform: perspective(1000px) translateY(18px) rotateX(12deg) scale(0.9);
+  }
+  70% {
+    opacity: 1;
+    transform: perspective(1000px) translateY(-2px) rotateX(-1deg) scale(1.015);
+  }
+  100% {
+    opacity: 1;
+    transform: perspective(1000px) translateY(0) rotateX(0deg) scale(1);
+  }
+}
+
+@keyframes adGlowPulse {
+  0%, 100% {
+    box-shadow:
+      0 8px 26px -6px rgba(197, 168, 128, 0.45),
+      0 0 18px 0 rgba(197, 168, 128, 0.28),
+      0 14px 32px -12px rgba(28, 25, 23, 0.22);
+  }
+  50% {
+    box-shadow:
+      0 12px 36px -4px rgba(197, 168, 128, 0.78),
+      0 0 30px 4px rgba(156, 65, 61, 0.24),
+      0 18px 40px -10px rgba(28, 25, 23, 0.30);
+  }
+}
+
+@keyframes shimmerSweep {
+  0% { transform: translateX(-130%) skewX(-18deg); opacity: 0; }
+  15% { opacity: 0.75; }
+  45% { transform: translateX(230%) skewX(-18deg); opacity: 0; }
+  100% { transform: translateX(230%) skewX(-18deg); opacity: 0; }
+}
+
+@keyframes adTimerShrink {
+  from { transform: scaleX(1); }
+  to { transform: scaleX(0); }
+}
+
+.animate-popup-3d {
+  animation: popUp3D 0.75s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.animate-ad-glow {
+  animation: adGlowPulse 2.6s ease-in-out infinite;
+}
+
+.animate-shimmer-sweep {
+  animation: shimmerSweep 4s ease-in-out infinite;
+}
+
+.animate-ad-timer {
+  transform-origin: left;
+  animation: adTimerShrink 8s linear forwards;
+}
+
 .animate-float-slow {
   animation: floatSlow 5.5s ease-in-out infinite;
 }

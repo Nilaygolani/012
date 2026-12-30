@@ -1,10 +1,39 @@
-import React, { useState } from 'react';
-import { ArrowRight, Star, ShieldCheck, Sparkles, Layers } from 'lucide-react';
+import React, { useState, useEffect } from 'react';
+import { ArrowRight, Star, ShieldCheck, Sparkles, Layers, X, ExternalLink } from 'lucide-react';
 import { eventBus, EVENTS } from '../../../core/eventBus/bus';
 import { Tilt3DStage } from '../../../core/ui/MotionPrimitives';
 
+// Optional destination URL if you want clicking the FRIYO banner to open an external website
+const SPONSOR_AD_URL = '';
+
 export default function HeroSlider() {
   const [activeTab, setActiveTab] = useState(0);
+  const [showSponsorAd, setShowSponsorAd] = useState(true);
+  const [sponsorClosing, setSponsorClosing] = useState(false);
+  const [sponsorModalOpen, setSponsorModalOpen] = useState(false);
+
+  const dismissSponsorAd = () => {
+    if (sponsorClosing || !showSponsorAd) return;
+    setSponsorClosing(true);
+    setTimeout(() => setShowSponsorAd(false), 450);
+  };
+
+  // Auto-hide partner banner after 8 seconds (unless user opened its preview modal)
+  useEffect(() => {
+    if (!showSponsorAd || sponsorModalOpen) return;
+    const timer = setTimeout(() => {
+      dismissSponsorAd();
+    }, 8000);
+    return () => clearTimeout(timer);
+  }, [showSponsorAd, sponsorModalOpen]);
+
+  const handleSponsorClick = () => {
+    if (SPONSOR_AD_URL) {
+      window.open(SPONSOR_AD_URL, '_blank', 'noopener,noreferrer');
+    } else {
+      setSponsorModalOpen(true);
+    }
+  };
 
   const heroDrops = [
     {
@@ -69,8 +98,74 @@ export default function HeroSlider() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 pb-12 sm:pb-16 lg:pb-24">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 sm:gap-10 lg:gap-14 items-center">
           
-          {/* Left: International Haute Editorial Typography & CTAs */}
+          {/* Left: Interactive Pop-Up Ad + International Haute Editorial Typography & CTAs */}
           <div className="lg:col-span-6 space-y-4 sm:space-y-6 animate-fadeIn">
+
+            {/* Workable 3D Pop-Up & Glowing Partner Spotlight Banner (Auto-hides in 8s or via Top-Left Close) */}
+            {showSponsorAd && (
+              <div
+                className={`transition-all duration-500 ease-out origin-top ${
+                  sponsorClosing
+                    ? 'opacity-0 scale-95 -translate-y-2 max-h-0 overflow-hidden !m-0'
+                    : 'opacity-100 scale-100 max-h-56 animate-popup-3d'
+                }`}
+              >
+                <Tilt3DStage maxTilt={5} scale={1.015} className="rounded-xl sm:rounded-2xl">
+                  <div
+                    onClick={handleSponsorClick}
+                    role="button"
+                    tabIndex={0}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' || e.key === ' ') handleSponsorClick();
+                    }}
+                    className="relative group rounded-xl sm:rounded-2xl overflow-hidden border border-brand-gold/60 bg-[#FAF4EB] cursor-pointer animate-ad-glow select-none"
+                    title="Click to explore FRIYO Premium Premixes"
+                  >
+                    {/* Close (X) Button on the Top-Left Side */}
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        dismissSponsorAd();
+                      }}
+                      aria-label="Close advertisement"
+                      title="Close ad"
+                      className="absolute top-1.5 left-1.5 sm:top-2 sm:left-2 z-30 w-6 h-6 sm:w-7 sm:h-7 rounded-full bg-[#181412]/85 hover:bg-brand-primary text-white border border-brand-gold/60 flex items-center justify-center shadow-lg backdrop-blur-md transition-all duration-200 hover:scale-110 active:scale-95"
+                    >
+                      <X className="w-3.5 h-3.5" />
+                    </button>
+
+                    {/* Micro Sponsored Badge on Top-Right */}
+                    <span className="absolute top-1.5 right-1.5 sm:top-2 sm:right-2 z-30 px-2 py-0.5 rounded-full bg-[#181412]/70 text-brand-gold text-[8px] sm:text-[9px] font-bold uppercase tracking-widest backdrop-blur-md border border-brand-gold/30 pointer-events-none">
+                      Featured Ad
+                    </span>
+
+                    {/* Banner Image (trimmed clean inside frame) */}
+                    <div className="relative w-full aspect-[16/4.2] overflow-hidden">
+                      <img
+                        src="/friyo-ad.jpg"
+                        alt="FRIYO Premium Premixes — Cake, Brownie, Waffle, Softy"
+                        className="w-full h-full object-cover object-center scale-[1.095] group-hover:scale-[1.12] transition-transform duration-700 ease-out"
+                      />
+
+                      {/* Specular Light Shimmer Sweep */}
+                      <div
+                        aria-hidden="true"
+                        className="pointer-events-none absolute inset-y-0 left-0 w-1/3 bg-gradient-to-r from-transparent via-white/45 to-transparent animate-shimmer-sweep"
+                      />
+                    </div>
+
+                    {/* Subtle 8-second Auto-Hide Gold Progress Strip */}
+                    {!sponsorModalOpen && (
+                      <div className="h-[2.5px] w-full bg-brand-dark/15 overflow-hidden">
+                        <div className="h-full w-full bg-gradient-to-r from-brand-gold via-brand-primary to-brand-gold animate-ad-timer" />
+                      </div>
+                    )}
+                  </div>
+                </Tilt3DStage>
+              </div>
+            )}
+
             <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full glass-card text-brand-dark">
               <span className="w-2 h-2 rounded-full bg-brand-primary animate-ping" />
               <span className="text-[9px] sm:text-[10px] uppercase tracking-[0.22em] sm:tracking-[0.26em] font-semibold">
@@ -217,6 +312,56 @@ export default function HeroSlider() {
 
         </div>
       </div>
+
+      {/* Interactive Sponsor Spotlight Modal when user clicks FRIYO banner */}
+      {sponsorModalOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-md p-4 animate-fadeIn">
+          <div className="absolute inset-0" onClick={() => setSponsorModalOpen(false)} />
+          <div className="relative z-10 w-full max-w-xl glass-card rounded-2xl sm:rounded-3xl p-4 sm:p-6 shadow-2xl border border-brand-gold/50 animate-popup-3d">
+            <button
+              type="button"
+              onClick={() => setSponsorModalOpen(false)}
+              aria-label="Close spotlight"
+              className="absolute top-3 left-3 z-20 w-8 h-8 rounded-full bg-[#181412] hover:bg-brand-primary text-white border border-brand-gold/50 flex items-center justify-center shadow-lg transition-transform hover:scale-110"
+            >
+              <X className="w-4 h-4" />
+            </button>
+
+            <div className="rounded-xl overflow-hidden border border-brand-gold/40 mb-4">
+              <img
+                src="/friyo-ad.jpg"
+                alt="FRIYO Premium Premixes"
+                className="w-full h-auto object-cover scale-[1.04]"
+              />
+            </div>
+
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <span className="text-[10px] uppercase tracking-[0.22em] font-bold text-brand-primary">
+                  Featured Partner Spotlight
+                </span>
+                <h4 className="font-serif text-xl sm:text-2xl text-brand-dark">
+                  FRIYO — Premium Dessert Premixes
+                </h4>
+                <p className="text-xs text-brand-muted mt-0.5">
+                  Cake &bull; Brownie &bull; Waffle &bull; Softy Mixes
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  setSponsorModalOpen(false);
+                  dismissSponsorAd();
+                }}
+                className="inline-flex items-center justify-center gap-2 bg-brand-dark hover:bg-brand-primary text-white px-5 py-2.5 rounded-full text-xs font-semibold uppercase tracking-wider transition-colors shrink-0"
+              >
+                <span>Back to Store</span>
+                <ExternalLink className="w-3.5 h-3.5 text-brand-gold" />
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* International Couture Marquee Strip */}
       <div className="bg-[#181412] text-brand-sand/90 py-2.5 sm:py-3 border-t border-brand-gold/20 overflow-hidden select-none">
