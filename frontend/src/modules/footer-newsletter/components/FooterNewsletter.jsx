@@ -234,6 +234,16 @@ export default function FooterNewsletter() {
                   Size Guide &amp; Fit Tips
                 </button>
               </li>
+              <li>
+                <a
+                  href="https://araplhn.org/4/efa41ec470eac57ab70a77e08d403e3e"
+                  target="_blank"
+                  rel="noopener noreferrer sponsored"
+                  className="hover:text-brand-gold hover:translate-x-1 transition-all inline-block text-left"
+                >
+                  Partner Deals (Sponsored)
+                </a>
+              </li>
             </ul>
           </div>
 
