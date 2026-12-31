@@ -88,9 +88,6 @@ export default function App() {
           {/* 8. Slot: Instagram Visual Shopping Grid */}
           <SlotRenderer name="instagram-feed" />
 
-          {/* 8.5. Slot: Adsterra Native Banner & Smartlink Showcase */}
-          <SlotRenderer name="sponsored-ads" />
-
           {/* 9. Slot: Trust & Assurance Badges */}
           <SlotRenderer name="trust-badges" />
         </main>
